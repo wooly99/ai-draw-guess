@@ -21,7 +21,7 @@ const PLAYERS = [
   { id: 'claude', name: 'Claude', model: 'Claude-Opus-5.5-high', color: '#d97757' },
   { id: 'gpt', name: 'GPT', model: 'GPT-6.2-sol-high-fast', color: '#10a37f' },
   { id: 'deepseek', name: 'DeepSeek', model: 'DeepSeek-4.1-flash-max', color: '#4d6bfe' },
-  { id: 'doubao', name: '豆包', model: 'doubao-seed-2.1-pro-high', color: '#f0a020' },
+  { id: 'doubao', name: '豆包', model: 'doubao-seed-2.1-pro-medium', color: '#f0a020' },
   { id: 'gemini', name: 'Gemini', model: 'gemini-4-neon-high', color: '#8154d8' },
   { id: 'human', name: '人类', model: '真人玩家', color: '#e84393', human: true },
 ];
