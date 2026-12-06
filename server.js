@@ -9,7 +9,7 @@ const crypto = require('node:crypto');
 const PORT = Number(process.env.PORT) || 3000;
 const ROUND_SECONDS = Number(process.env.ROUND_SECONDS) || 60;
 const THEME = process.env.THEME || 'school-items'; // 对应 words/<THEME>.json
-const MAX_GUESSES = 5;
+const MAX_GUESSES = 3;
 const DRAW_SPEED = 400; // AI 画笔和橡皮：画布像素/秒
 const GUESSER_POINTS = [5, 4, 3, 2, 1];
 const DRAWER_POINTS = 1; // 每有 1 人猜对，画手得分
@@ -186,7 +186,7 @@ function newRound(drawerId) {
   const candidates = playerById[drawer].human ? shuffle(wordPool()).slice(0, 3).map(w => w.word) : [];
   if (round?.phase !== 'ready') canvasPng = null; // 重新准备同一轮时，可以保留空白画布
   round = {
-    no, totalRounds: TOTAL_ROUNDS, theme: theme.name, drawer, candidates, word: null, alias: [],
+    no, totalRounds: TOTAL_ROUNDS, maxGuesses: MAX_GUESSES, theme: theme.name, drawer, candidates, word: null, alias: [],
     phase: 'ready', createdAt: Date.now(), startAt: null, endAt: null, endedAt: null,
     totalsBefore: { ...game.totals }, actions: [], events: [],
     guesses: Object.fromEntries(PLAYERS.filter(p => p.id !== drawer).map(p => [p.id, { count: 0, rank: 0 }])),

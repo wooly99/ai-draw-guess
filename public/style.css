@@ -89,9 +89,10 @@ main { flex: 1; display: flex; gap: 16px; min-height: 0; justify-content: center
 .tag { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 99px; font-size: 14px; font-weight: 700; white-space: nowrap; }
 .tag.drawer { background: color-mix(in srgb, var(--c) 14%, #fff); color: var(--c); }
 .tag.ok { background: #d3f1e0; color: var(--green); }
-.dots { display: flex; gap: 5px; padding-bottom: 4px; }
-.dots i { width: 9px; height: 9px; border-radius: 50%; border: 2px solid #c9cde0; }
-.dots i.used { background: #c9cde0; }
+.dots { display: flex; align-items: center; gap: 5px; padding-bottom: 4px; }
+.dots i { display: grid; place-items: center; width: 16px; height: 16px; }
+.dots i::before { content: ''; width: 10px; height: 10px; border: 2px solid #c9cde0; border-radius: 50%; }
+.dots .icon { width: 16px; height: 16px; color: var(--red); stroke-width: 3; }
 
 @media (max-height: 900px) {
   #players { gap: 8px; }
@@ -137,7 +138,8 @@ main { flex: 1; display: flex; gap: 16px; min-height: 0; justify-content: center
 .msg .mbody { min-width: 0; }
 .msg .mname { font-size: 13px; font-weight: 800; color: var(--c); margin-bottom: 3px; display: flex; gap: 6px; align-items: center; }
 .msg .mtext { display: inline-block; background: #f3f4fa; border-radius: 4px 14px 14px 14px; padding: 7px 12px; font-size: 16px; line-height: 1.45; word-break: break-all; }
-.msg.guess .mtext { background: #fff; border: 1.5px dashed #cfd3e6; color: #55597a; }
+.msg.guess .mtext { background: #fff7f7; border: 1.5px solid #f2c0c2; color: #55597a; }
+.msg.guess .mini.miss { display: inline-flex; align-items: center; gap: 3px; color: #b4232a; background: #fce8e9; }
 .mini { font-size: 11px; padding: 1px 7px; border-radius: 99px; background: #eef0ff; color: var(--accent); font-weight: 700; }
 .sys { align-self: center; display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); padding: 2px 0; }
 .sys b { color: var(--text); }

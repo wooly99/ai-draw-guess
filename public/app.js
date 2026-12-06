@@ -18,6 +18,7 @@ const ICONS = {
   undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/>',
   trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
+  x: '<path d="m6 6 12 12M18 6 6 18"/>',
   crown: '<path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/>',
   chat: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
   send: '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
@@ -221,12 +222,13 @@ function playersHtml(r, ph, evs, total, delta) {
   return S.players.map(p => {
     const isDrawer = r && r.drawer === p.id;
     const correct = evs.find(e => e.type === 'correct' && e.player === p.id);
-    const used = evs.filter(e => (e.type === 'guess' || e.type === 'correct') && e.player === p.id).length;
+    const misses = evs.filter(e => e.type === 'guess' && e.player === p.id).length;
     let status = '';
     if (isDrawer) status = `<span class="tag drawer">${icon('pen')}画手</span>`;
     else if (correct) status = `<span class="tag ok">${icon('check')}第 ${correct.rank} 个猜对</span>`;
     else if (r && ph !== 'ready') {
-      status = `<span class="dots">${Array.from({ length: S.config.maxGuesses }, (_, i) => `<i class="${i < used ? 'used' : ''}"></i>`).join('')}</span>`;
+      const slots = Array.from({ length: S.config.maxGuesses }, (_, i) => i < misses ? icon('x') : '<i></i>');
+      status = `<span class="dots" role="img" aria-label="猜错 ${misses} 次，剩余 ${S.config.maxGuesses - misses} 次">${slots.join('')}</span>`;
     }
     const crown = max > 0 && total[p.id] === max ? `<span class="crown">${icon('crown')}</span>` : '';
     const plus = r && delta[p.id] ? `<small>+${delta[p.id]}</small>` : '';
@@ -266,7 +268,7 @@ function feedHtml(r, e) {
   switch (e.type) {
     case 'start': return `<div class="sys">第 ${r.no} 轮开始 · <b>${esc(p.name)}</b> 作画</div>`;
     case 'say': return msg('', '', e.text);
-    case 'guess': return msg('guess', '<span class="mini">猜</span>', e.text);
+    case 'guess': return msg('guess', `<span class="mini miss">${icon('x')}猜错</span>`, e.text);
     case 'correct': return `<div class="sys ok">${icon('check')}${esc(p.name)} 猜对了 +${e.points}</div>`;
     case 'end': return `<div class="sys">${{ all: '全员猜对', time: '时间到' }[e.reason] || '本轮结束'} · 答案是 <b>${esc(r.word)}</b></div>`;
   }
@@ -350,7 +352,7 @@ function updateChatInput() {
   }
   $('#input-row button').disabled = guessing ? !guessable : !S.round;
   $('#chat-input').placeholder = !guessing ? '说点什么…' : guessable
-    ? `输入答案，回车提交（还剩 ${S.config.maxGuesses - S.round.guesses.human.count} 次）`
+    ? `输入答案（还剩 ${S.config.maxGuesses - S.round.guesses.human.count} 次）`
     : '当前不能猜词';
 }
 
@@ -572,6 +574,7 @@ async function initReplay() {
     config: {
       ...meta.config,
       totalRounds: r.totalRounds ?? 10,
+      maxGuesses: r.maxGuesses ?? 5,
       roundSeconds: (r.endAt - r.startAt) / 1000 || meta.config.roundSeconds,
     },
   });
