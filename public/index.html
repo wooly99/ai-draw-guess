@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>你画我猜 · AI vs 人类</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b5bf0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z'/></svg>">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="app">
+    <header id="top">
+      <div id="round-info"><span id="round-no"></span><span id="theme" class="chip"></span></div>
+      <div id="word"></div>
+      <div id="timer">
+        <svg viewBox="0 0 48 48"><circle class="track" cx="24" cy="24" r="21"/><circle id="timer-ring" cx="24" cy="24" r="21"/></svg>
+        <span id="time"></span>
+      </div>
+    </header>
+    <main>
+      <aside id="players"></aside>
+      <section id="stage">
+        <div id="board-wrap">
+          <canvas id="board" width="800" height="600"></canvas>
+          <div id="round-effects" aria-hidden="true"></div>
+          <div id="overlay"></div>
+        </div>
+        <div id="toolbar" class="off">
+          <div id="palette"></div>
+          <div class="sep"></div>
+          <button data-tool="pen" title="画笔"><i data-icon="pen"></i></button>
+          <button data-tool="fill" title="油漆桶"><i data-icon="fill"></i></button>
+          <button data-tool="eraser" title="橡皮"><i data-icon="eraser"></i></button>
+          <div class="sep"></div>
+          <button data-size="3"><b style="width:5px;height:5px"></b></button>
+          <button data-size="6"><b style="width:10px;height:10px"></b></button>
+          <button data-size="12"><b style="width:16px;height:16px"></b></button>
+          <button data-size="24"><b style="width:24px;height:24px"></b></button>
+          <div class="sep"></div>
+          <button data-act="undo" title="撤销"><i data-icon="undo"></i></button>
+          <button data-act="clear" title="清空"><i data-icon="trash"></i></button>
+        </div>
+      </section>
+      <aside id="chat">
+        <div id="chat-head"><i data-icon="chat"></i>聊天室</div>
+        <div id="feed"></div>
+        <form id="chat-form" autocomplete="off">
+          <div id="mode"><button type="button" data-mode="guess">猜词</button><button type="button" data-mode="say">发言</button></div>
+          <div id="input-row"><input id="chat-input" maxlength="80"><button type="submit"><i data-icon="send"></i></button></div>
+        </form>
+      </aside>
+    </main>
+  </div>
+
+  <div id="host">
+    <div class="host-head"><b>主持人面板</b><small>按 H 显示 / 隐藏</small></div>
+    <div id="host-online"></div>
+    <div class="row">
+      <select id="host-drawer"></select>
+      <button data-host="new-round">新一轮</button>
+      <button data-host="start" class="primary">开始</button>
+      <button data-host="end">结束本轮</button>
+      <button data-host="auto">暂停自动</button>
+    </div>
+    <p class="host-note">默认全自动：结算 8 秒后进入下一轮，AI 画手倒计时 5 秒开局；真人画手选完词即开局。暂停后改为手动。</p>
+    <p class="host-note">AI 提示词整场只发一次，轮间不用重发。</p>
+    <div id="host-prompts"></div>
+    <div id="host-replays"></div>
+    <div class="row"><button data-host="new-game" class="danger">新比赛（总分清零）</button></div>
+  </div>
+  <button id="host-toggle" title="主持人面板（H）"><i data-icon="settings"></i></button>
+  <div id="toasts"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
