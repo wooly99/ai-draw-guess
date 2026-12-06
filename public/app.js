@@ -340,6 +340,20 @@ function canGuess() {
 }
 const canDraw = () => !REPLAY && S.round?.drawer === 'human' && S.round.phase === 'drawing';
 
+function updateChatInput() {
+  const guessing = S.chatMode === 'guess';
+  const guessable = canGuess();
+  for (const button of document.querySelectorAll('#mode button')) {
+    const selected = button.dataset.mode === S.chatMode;
+    button.classList.toggle('on', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  }
+  $('#input-row button').disabled = guessing ? !guessable : !S.round;
+  $('#chat-input').placeholder = !guessing ? '说点什么…' : guessable
+    ? `输入答案，回车提交（还剩 ${S.config.maxGuesses - S.round.guesses.human.count} 次）`
+    : '当前不能猜词';
+}
+
 let feedSig = '';
 function updateUI() {
   const r = S.round, t = r ? now() : Date.now();
@@ -371,15 +385,7 @@ function updateUI() {
   $('#toolbar').classList.toggle('off', !canDraw());
   board.classList.toggle('drawable', canDraw());
 
-  const guessable = canGuess();
-  const mode = guessable ? S.chatMode : 'say';
-  document.querySelectorAll('#mode button').forEach(b => {
-    b.classList.toggle('on', b.dataset.mode === mode);
-    if (b.dataset.mode === 'guess') b.disabled = !guessable;
-  });
-  $('#chat-input').placeholder = mode === 'guess'
-    ? `输入答案，回车提交（还剩 ${S.config.maxGuesses - r.guesses.human.count} 次）`
-    : '说点什么…';
+  updateChatInput();
 
   if (!REPLAY) updateHost();
 }
@@ -439,18 +445,21 @@ $('#overlay').addEventListener('click', async e => {
 
 $('#mode').addEventListener('click', e => {
   const b = e.target.closest('[data-mode]');
-  if (b && !b.disabled) S.chatMode = b.dataset.mode;
+  if (!b) return;
+  S.chatMode = b.dataset.mode;
+  updateChatInput();
   $('#chat-input').focus();
 });
 $('#chat-form').addEventListener('submit', async e => {
   e.preventDefault();
   const input = $('#chat-input');
   const text = input.value.trim();
-  if (!text) return;
+  const guessing = S.chatMode === 'guess';
+  if (!text || !S.round || (guessing && !canGuess())) return;
   input.value = '';
   const body = { token: S.token, ...roundScope(), text };
   try {
-    if (canGuess() && S.chatMode === 'guess') {
+    if (guessing) {
       const res = await api('/api/guess', body);
       toast(res.message, res.correct ? 'ok' : '');
     } else {
@@ -537,7 +546,6 @@ async function poll() {
       S.pending = [];
       S.locals = [];
       S.drawing = null;
-      S.chatMode = 'guess';
     }
   } catch (e) { console.warn(e); }
   polling = false;
